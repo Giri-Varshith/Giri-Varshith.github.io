@@ -1,6 +1,341 @@
-<html>
-  <head> My Webpage </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giri Varshith</title>
+<meta name="claude:search" content="A personal portfolio site for a software builder, presented as a glowing 3D cube whose six coloured faces stand for six projects. Scrolling the project list turns the cube to each project's face; the cube can also be dragged. Dark cobalt, futuristic, with a timeline and a short note on working methods.">
+<meta name="description" content="Giri Varshith builds software that does the repetitive part of a job and hands the final decision back to a person: AI-agent systems, a computer-vision Rubik's cube solver and a handwriting pipeline for historical records.">
+<meta property="og:title" content="Giri Varshith">
+<meta property="og:description" content="Six projects, one rule: automate the tedious part, stop before the irreversible step.">
+<meta name="theme-color" content="#12153A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='6' fill='%2312153A'/%3E%3Cg fill='%232FD99A'%3E%3Crect x='4' y='4' width='6' height='6' rx='1.5'/%3E%3Crect x='12' y='4' width='6' height='6' rx='1.5' fill='%23FF5468'/%3E%3Crect x='20' y='4' width='6' height='6' rx='1.5' fill='%23FFD23F'/%3E%3Crect x='4' y='12' width='6' height='6' rx='1.5' fill='%234C86FF'/%3E%3Crect x='12' y='12' width='6' height='6' rx='1.5' fill='%23F4F6FF'/%3E%3Crect x='20' y='12' width='6' height='6' rx='1.5' fill='%23FF8F3F'/%3E%3Crect x='4' y='20' width='6' height='6' rx='1.5' fill='%23FF8F3F'/%3E%3Crect x='12' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='20' width='6' height='6' rx='1.5' fill='%23FF5468'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   calm, exact, a little playful: a builder showing working machines
+   IDEA    a Rubik's cube: six faces, six projects; the page turns the cube as you read
+   PICTURE a glassy 3D cube on a lit floor, sticky beside the work, coloured by the active face
+   COLOUR+TYPE deep cobalt night, ice text, the six cube colours as per-project light; Unbounded + Instrument Sans
+   LAYOUT  cube column left and sticky, reading column right; full-width timeline and method bands below */
+@property --live{syntax:'<color>';inherits:true;initial-value:#4C86FF}
+:root{color-scheme:dark;--bg:#12153A;--deep:#0D1030;--ink:#E9EEFF;--mist:#9AA3D6;--line:rgba(190,200,255,.16);
+  --white:#F4F6FF;--yellow:#FFD23F;--red:#FF5468;--orange:#FF8F3F;--blue:#4C86FF;--green:#2FD99A;
+  --live:var(--blue);--disp:'Unbounded',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
+  transition:--live .9s ease}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip;
+  background-image:radial-gradient(60vw 70vh at 18% 40%,color-mix(in oklab,var(--live) 16%,transparent),transparent 70%);
+  background-attachment:fixed}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--live);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--disp);font-weight:500;margin:0;text-wrap:balance;line-height:1.05}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+
+/* header */
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:color-mix(in oklab,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.mark{font:700 18px var(--disp);text-decoration:none;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.mark i{width:18px;height:18px;border-radius:4px;background:conic-gradient(var(--green) 0 25%,var(--red) 0 50%,var(--yellow) 0 75%,var(--blue) 0);display:block}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--mist);padding:10px 12px;border-radius:8px;font-weight:500}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+
+/* stage: sticky cube + reading column */
+.stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.rig{grid-column:1;grid-row:1 / span 2;position:sticky;top:64px;height:calc(100vh - 64px);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.scene{--s:clamp(190px,24vw,310px);width:calc(var(--s)*1.7);height:calc(var(--s)*1.7);perspective:1100px;display:grid;place-items:center;position:relative;touch-action:pan-y;cursor:grab}
+.scene:active{cursor:grabbing}
+.floor{position:absolute;left:50%;bottom:-2%;width:150%;height:46%;transform:translateX(-50%) perspective(500px) rotateX(64deg);pointer-events:none;
+  background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/34px 34px;
+  -webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)}
+.floor::after{content:"";position:absolute;inset:20% 25%;background:radial-gradient(closest-side,color-mix(in oklab,var(--live) 70%,transparent),transparent);filter:blur(18px)}
+.cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(28deg)}
+.cube.ease{transition:transform 1.1s cubic-bezier(.65,0,.25,1)}
+.f{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:5%;border-radius:9%;
+  background:rgba(9,11,34,.92);border:1px solid color-mix(in oklab,var(--c) 55%,transparent);
+  box-shadow:0 0 36px color-mix(in oklab,var(--c) 30%,transparent),inset 0 0 22px rgba(0,0,0,.6);backface-visibility:hidden}
+.f span{border-radius:16%;background:linear-gradient(150deg,color-mix(in oklab,var(--c) 92%,#fff) 0%,var(--c) 45%,color-mix(in oklab,var(--c) 62%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.25)}
+.f span:nth-child(3n+1){opacity:.9}.f span:nth-child(2n){opacity:.97}
+.f b{display:grid;place-items:center;border-radius:16%;background:var(--c);color:#0D1030;font:700 clamp(9px,1vw,13px) var(--disp);letter-spacing:.02em;box-shadow:0 0 18px var(--c)}
+.f0{transform:translateZ(calc(var(--s)/2))}.f1{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.f3{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f4{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.caption{text-align:center;color:var(--mist);font-size:15px;min-height:3.2em}
+.caption strong{display:block;color:var(--ink);font:500 18px var(--disp);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:400px}
+.chips button{font:500 14px var(--body);color:var(--mist);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 10px;min-height:40px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.chips button i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.chips button:hover,.chips button[aria-current=true]{color:var(--ink);border-color:var(--c);background:color-mix(in oklab,var(--c) 12%,transparent)}
+
+/* hero */
+.hero{grid-column:2;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;gap:28px;padding:48px 0}
+.hero h1{font-size:clamp(46px,7vw,100px);font-weight:700;line-height:.95;letter-spacing:-.01em}
+.hero h1 span{display:block;font-weight:300}
+.lede{font-size:clamp(19px,1.7vw,23px);line-height:1.45;max-width:30ch}
+.hero p.sub{color:var(--mist);max-width:56ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.btn.main{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+
+/* projects */
+#work{grid-column:2;padding-bottom:12vh}
+.intro{color:var(--mist);max-width:56ch;margin:8px 0 0}
+#work>h2,#timeline h2,#method h2{font-size:clamp(30px,3.4vw,46px)}
+.proj{--c:var(--blue);min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:48px 0;border-top:1px solid var(--line)}
+.proj:first-of-type{border-top:0}
+.proj .sw{display:none}
+.proj h3{font-size:clamp(26px,2.6vw,36px);display:flex;align-items:center;gap:14px}
+.proj h3::before{content:"";width:16px;height:16px;flex:none;border-radius:4px;background:var(--c);box-shadow:0 0 16px var(--c)}
+.proj .sum{font-size:20px;line-height:1.45;max-width:40ch}
+.proj .body{color:#C9D0F2;max-width:62ch}
+.stop{max-width:58ch;padding:14px 18px;border-left:3px solid var(--c);background:color-mix(in oklab,var(--c) 9%,transparent);border-radius:0 10px 10px 0}
+.stop em{font-style:normal;font-weight:600;color:var(--c)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{font-size:14px;color:var(--mist);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{font-weight:600;text-decoration:none;border-bottom:2px solid var(--c);padding:6px 0}
+.priv{font-size:14px;color:var(--mist)}
+
+/* bands */
+.band{padding:clamp(56px,9vw,120px) 0;border-top:1px solid var(--line);background:var(--deep)}
+#timeline ol{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:0}
+#timeline li{display:grid;grid-template-columns:11em minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+#timeline time{font:500 17px var(--disp);color:var(--mist);white-space:nowrap}
+#timeline li p{max-width:64ch}
+#timeline li a{color:var(--ink)}
+#method .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(24px,3vw,40px);margin-top:40px}
+#method h3{font-size:19px;margin-bottom:10px}
+#method p{color:#C9D0F2}
+#method .grid>div{padding-top:18px;border-top:2px solid var(--c)}
+footer{padding:56px 0 72px;background:var(--deep)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--mist)}
+footer a{color:var(--ink);font-weight:600}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .rig{grid-column:1;grid-row:2;position:relative;top:0;height:auto;min-height:0;padding:8px 0 24px;overflow:hidden}
+  .hero{grid-column:1;grid-row:1;min-height:0;padding:56px 0 8px}
+  #work{grid-column:1;grid-row:3}
+  .chips,.caption{display:none}
+  header .wrap{gap:8px;flex-wrap:nowrap}nav{gap:0;flex-wrap:nowrap}nav a{padding:12px 7px;font-size:15px}
+  .scene{--s:min(46vw,220px)}
+  .proj{min-height:0;padding:40px 0}
+  #timeline li{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cube.ease{transition:none}:root{transition:none}}
+</style>
+</head>
 <body>
-<h1>TRIAL WEBPAGE</h1>
+<header><div class="wrap">
+  <a class="mark" href="#top"><i aria-hidden="true"></i>GV</a>
+  <nav aria-label="Sections"><a href="#work">Work</a><a href="#timeline">Timeline</a><a href="#method">Method</a><a href="https://github.com/Giri-Varshith">GitHub</a></nav>
+</div></header>
+
+<main id="top" class="wrap stage">
+  <div class="rig">
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="floor"></div>
+      <div class="cube" id="cube"></div>
+    </div>
+    <p class="caption" id="caption"><strong>Six faces, six projects</strong>Scroll and the cube turns. Drag to spin it.</p>
+    <div class="chips" id="chips" role="group" aria-label="Jump to a project"></div>
+  </div>
+
+  <section class="hero" aria-labelledby="name">
+    <h1 id="name">Giri <span>Varshith</span></h1>
+    <p class="lede">I build software that takes the repetitive part of a job, does it carefully, and hands the final decision back to a person.</p>
+    <p class="sub">This year that meant AI-agent systems, a camera-based Rubik's cube solver and a handwriting pipeline for 200-year-old civil records. Python and TypeScript, planned before coded, covered by tests, and cheap enough to run on a laptop or a free tier.</p>
+    <div class="ctas">
+      <a class="btn main" href="#work">See the six projects</a>
+      <a class="btn" href="https://giri-varshith.github.io/Rubiks-Cube-Solver/">Try the cube solver</a>
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-h">
+    <h2 id="work-h">Work</h2>
+    <p class="intro">Most of these repositories are private because they hold personal data or credentials. The descriptions below come from their code and docs; ask me for a walkthrough.</p>
+
+    <article class="proj" style="--c:var(--green)" data-short="Cube" data-face="0">
+      <h3>Rubik's Cube Solver</h3>
+      <p class="sum">Hold a scrambled cube up to a webcam or phone camera. It reads all six faces and walks you to a solution one move at a time.</p>
+      <p class="body">OpenCV.js finds the face in the frame and samples each square's colour. A two-phase solver in a Web Worker finds a solution of about twenty moves, and a Three.js cube animates each one while voice commands keep your hands free. The camera picture never leaves the browser tab.</p>
+      <p class="stop"><em>Where it stops:</em> before solving anything you haven't checked. You review every square, and a cube that couldn't physically exist is explained in plain words instead of solved.</p>
+      <ul class="facts"><li>TypeScript, Vite, Three.js, OpenCV.js</li><li>22 test files</li><li>Live on GitHub Pages</li></ul>
+      <div class="links"><a href="https://giri-varshith.github.io/Rubiks-Cube-Solver/">Open the app</a><a href="https://github.com/Giri-Varshith/Rubiks-Cube-Solver">Read the source</a></div>
+    </article>
+
+    <article class="proj" style="--c:var(--red)" data-short="Studio" data-face="1">
+      <h3>MediaCompany</h3>
+      <p class="sum">A small video company staffed by AI agents, running on one laptop.</p>
+      <p class="body">You brief a CEO agent. It delegates through department heads to specialists who follow written procedures, and a reviewer agent sends weak drafts back. Production uses real tools: Kokoro voiceover, word-level caption timing with faster-whisper, stock footage with a rights log, FFmpeg rendering and thumbnails. Every agent runs on Claude Code under a spending limit and starts with fewer than 3,000 input tokens.</p>
+      <p class="stop"><em>Where it stops:</em> each finished video waits in your approval inbox. Nothing reaches the library until you approve it.</p>
+      <ul class="facts"><li>Python, FastAPI, Jinja</li><li>57 test files</li><li>About 23,000 lines</li></ul>
+      <p class="priv">Private repository</p>
+    </article>
+
+    <article class="proj" style="--c:var(--yellow)" data-short="Hunt" data-face="2">
+      <h3>Job Hunt</h3>
+      <p class="sum">Five agents that handle the repetitive parts of an entry-level job search in Europe.</p>
+      <p class="body">Scout reads LinkedIn alert emails and job sites and ranks a shortlist. Reviewer judges the fit honestly and picks a résumé version to start from. Writer tailors the LaTeX résumé and a Word cover letter using only facts from your own notes, then Gemini checks the result for anything invented. A monthly report ranks role-and-country pairs by demand and visa friendliness, with a source and date for every number.</p>
+      <p class="stop"><em>Where it stops:</em> it prepares the files. You send every application yourself.</p>
+      <ul class="facts"><li>Python, FastAPI, HTMX</li><li>18 test modules, CI on every push</li><li>One-click Windows setup</li></ul>
+      <p class="priv">Private repository</p>
+    </article>
+
+    <article class="proj" style="--c:var(--blue)" data-short="Hub" data-face="3">
+      <h3>Assistant Hub</h3>
+      <p class="sum">A private MCP server that lets Claude work across the mail, calendars and tasks of several Google accounts.</p>
+      <p class="body">It's one Cloudflare Worker on the free tier. Sign-in goes through OAuth and accepts exactly one owner. Refresh tokens are AES-256-GCM encrypted in D1, every tool call passes one guard that checks a pause switch and writes an activity log, and mail text is marked untrusted before Claude reads it. Each account's content stays in that account.</p>
+      <p class="stop"><em>Where it stops:</em> the tool list has no send, delete or invite. Claude drafts and you send.</p>
+      <ul class="facts"><li>TypeScript, Cloudflare Workers, D1, MCP</li><li>13 test suites</li><li>No recurring cost</li></ul>
+      <p class="priv">Private repository</p>
+    </article>
+
+    <article class="proj" style="--c:var(--orange)" data-short="Ledger" data-face="4">
+      <h3>Finance Research Desk</h3>
+      <p class="sum">A scheduled research desk for a personal portfolio of Indian stocks and funds.</p>
+      <p class="body">Python does all the numbers: market data, quant scores, theme exposure and alerts. Claude Code then plays analyst, bull, bear, risk manager and allocator, working from an anonymised brief that contains no amounts, quantities or identity. A paper portfolio follows the agents' calls against the Nifty 50, and a report card scores those calls at 30 and 91 days.</p>
+      <p class="stop"><em>Where it stops:</em> nothing is ever traded. Each call becomes a decision you mark done, ignore or snooze on a local dashboard.</p>
+      <ul class="facts"><li>Python, pandas, SQLite, Flask</li><li>20 test modules</li><li>Runs offline after data fetch</li></ul>
+      <p class="priv">Private repository</p>
+    </article>
+
+    <article class="proj" style="--c:var(--white)" data-short="Roots" data-face="5">
+      <h3>FamilyTreeGen</h3>
+      <p class="sum">Reading handwritten 19th-century Italian birth records so family trees can be built from them.</p>
+      <p class="body">The first target is the birth acts of one Calabrian town, 1809 to 1865. Pages come from the Antenati archive's IIIF manifests with provenance kept for every image, then are deskewed, cropped and passed to a swappable handwriting-recognition engine. Anchor-based parsing pulls out names, dates and parents, Italian normalisation and lexicons repair spellings, and every field is scored against hand-checked examples.</p>
+      <p class="stop"><em>Where it stops:</em> uncertain fields are flagged for a person to review, and every extracted fact traces back to its source scan.</p>
+      <ul class="facts"><li>Python, OpenCV</li><li>CI on every push</li><li>Dev container included</li></ul>
+      <p class="priv">Private repository</p>
+    </article>
+  </section>
+</main>
+
+<section id="timeline" class="band" aria-labelledby="tl-h"><div class="wrap">
+  <h2 id="tl-h">Timeline</h2>
+  <ol>
+    <li><time datetime="2019-10">October 2019</time><p>First repositories. Pull requests for Hacktoberfest 2019 and a few dynamic-programming exercises in C++ and Python.</p></li>
+    <li><time datetime="2020-06">June 2020</time><p>KPL AstroThon, a team entry solving astronomy data problems in Python, including work on solar X-ray telescope images.</p></li>
+    <li><time datetime="2020-10">October 2020</time><p>Hacktoberfest 2020.</p></li>
+    <li><time datetime="2026-02">February 2026</time><p><a href="https://github.com/Giri-Varshith/Business_Data_Management">Business Data Management</a>: a Dockerised pipeline that pulls sales and price data from BigQuery, trains a price model, adds live exchange rates and serves it all to Power BI through FastAPI.</p></li>
+    <li><time datetime="2026-10">October 2026</time><p>The finance research desk and FamilyTreeGen.</p></li>
+    <li><time datetime="2026-11">November 2026</time><p>The Rubik's Cube Solver goes live on GitHub Pages. Job Hunt and the Assistant Hub are built.</p></li>
+    <li><time datetime="2026-12">December 2026</time><p>MediaCompany's third plan lands: the agents get a real brain, a channel and weekly routines.</p></li>
+  </ol>
+</div></section>
+
+<section id="method" class="band" aria-labelledby="m-h"><div class="wrap">
+  <h2 id="m-h">How the work gets built</h2>
+  <div class="grid">
+    <div style="--c:var(--green)"><h3>A written plan first</h3><p>Each project starts as a design spec and a step-by-step implementation plan, kept in the repository beside the code, with decisions recorded as they're made.</p></div>
+    <div style="--c:var(--yellow)"><h3>Tests as the contract</h3><p>132 test files across the six projects. Fakes stand in for Gemini, Google and market data, so every suite runs offline and for free.</p></div>
+    <div style="--c:var(--blue)"><h3>Local and cheap</h3><p>Everything runs on a laptop or a free tier and uses a Claude subscription, not paid API keys. Personal data stays on the machine.</p></div>
+    <div style="--c:var(--red)"><h3>A person makes the last call</h3><p>Every system stops before the step that can't be undone: sending, trading, applying, publishing. That rule shapes the design from the first page of the plan.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Find more on GitHub: <a href="https://github.com/Giri-Varshith">github.com/Giri-Varshith</a></p>
+  <p>One HTML file, served by GitHub Pages.</p>
+</div></footer>
+
+<script>
+{
+  const projs = [...document.querySelectorAll('.proj')];
+  const cube = document.getElementById('cube');
+  const scene = document.getElementById('scene');
+  const caption = document.getElementById('caption');
+  const chips = document.getElementById('chips');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+  // where each face sits: the rotation that brings it to the front
+  const AIM = [[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0], [90, 0]];
+  const TILT = 'rotateX(-20deg) rotateY(28deg)';
+
+  cube.innerHTML = projs.map((p, i) =>
+    `<div class="f f${i}" style="--c:${p.style.getPropertyValue('--c')}" data-i="${i}">` +
+    [0,1,2,3,4,5,6,7,8].map(k => k === 4 ? `<b>${p.dataset.short}</b>` : '<span></span>').join('') + '</div>').join('');
+  chips.innerHTML = projs.map((p, i) =>
+    `<button type="button" data-i="${i}" style="--c:${p.style.getPropertyValue('--c')}"><i></i>${p.dataset.short}</button>`).join('');
+
+  let rx = 0, ry = 0, idle = true, active = -1, dragging = false;
+  const draw = () => { cube.style.transform = `${TILT} rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  const near = (cur, target) => target + 360 * Math.round((cur - target) / 360);
+
+  function show(i) {
+    if (i === active) return;
+    active = i; idle = false;
+    const [tx, ty] = AIM[i];
+    cube.classList.add('ease');
+    rx = tx; ry = near(ry, ty);
+    draw();
+    const p = projs[i];
+    root.style.setProperty('--live', p.style.getPropertyValue('--c'));
+    caption.innerHTML = '';
+    const s = document.createElement('strong'); s.textContent = p.querySelector('h3').textContent;
+    caption.append(s, p.querySelector('.sum').textContent.split('.')[0] + '.');
+    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === i)));
+  }
+
+  const watch = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) show(+e.target.dataset.face);
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  projs.forEach(p => watch.observe(p));
+
+  const heroWatch = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !dragging) { idle = true; active = -1; root.style.setProperty('--live', '#4C86FF');
+      chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', 'false')); }
+  }, { threshold: 0.6 });
+  heroWatch.observe(document.querySelector('.hero'));
+
+  let last = performance.now();
+  function spin(t) {
+    const dt = Math.min(t - last, 50); last = t;
+    if (idle && !dragging && !reduce.matches) {
+      cube.classList.remove('ease');
+      rx += (-12 - rx) * 0.02; ry += dt * 0.012; draw();
+    }
+    requestAnimationFrame(spin);
+  }
+  draw(); requestAnimationFrame(spin);
+
+  // drag to turn; a click without a drag jumps to that face's project
+  let sx = 0, sy = 0, moved = 0;
+  scene.addEventListener('pointerdown', e => {
+    dragging = true; moved = 0; sx = e.clientX; sy = e.clientY;
+    cube.classList.remove('ease'); scene.setPointerCapture(e.pointerId);
+  });
+  scene.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = e.clientX; sy = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    ry += dx * 0.45; rx = Math.max(-90, Math.min(90, rx - dy * 0.45)); draw();
+  });
+  const end = e => {
+    if (!dragging) return; dragging = false;
+    if (moved < 6) {
+      const f = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('f'));
+      if (f) go(+f.dataset.i);
+    } else { active = -1; }
+  };
+  scene.addEventListener('pointerup', end);
+  scene.addEventListener('pointercancel', () => { dragging = false; });
+
+  function go(i) {
+    const p = projs[i];
+    p.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+    const h = p.querySelector('h3'); h.tabIndex = -1; h.focus({ preventScroll: true });
+    show(i);
+  }
+  chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+}
+</script>
 </body>
 </html>
