@@ -168,7 +168,7 @@ footer a{color:var(--ink);font-weight:600}
       <p class="body">OpenCV.js finds the face in the frame and samples each square's colour. A two-phase solver in a Web Worker finds a solution of about twenty moves, and a Three.js cube animates each one while voice commands keep your hands free. The camera picture never leaves the browser tab.</p>
       <p class="stop"><em>Where it stops:</em> before solving anything you haven't checked. You review every square, and a cube that couldn't physically exist is explained in plain words instead of solved.</p>
       <ul class="facts"><li>TypeScript, Vite, Three.js, OpenCV.js</li><li>22 test files</li><li>Live on GitHub Pages</li></ul>
-      <div class="links"><a href="https://giri-varshith.github.io/Rubiks-Cube-Solver/">Open the app</a><a href="https://github.com/Giri-Varshith/Rubiks-Cube-Solver">Read the source</a></div>
+      <div class="links"><a href="https://giri-varshith.github.io/Rubiks-Cube-Solver/">Open the app</a><a href="https://giri-varshith.github.io/Rubiks-Cube-Solver/?demo=1">Try it without a camera</a><a href="https://github.com/Giri-Varshith/Rubiks-Cube-Solver">Read the source</a></div>
     </article>
 
     <article class="proj" style="--c:var(--red)" data-short="Studio" data-face="1">
@@ -193,7 +193,7 @@ footer a{color:var(--ink);font-weight:600}
       <h3>Assistant Hub</h3>
       <p class="sum">A private MCP server that lets Claude work across the mail, calendars and tasks of several Google accounts.</p>
       <p class="body">It's one Cloudflare Worker on the free tier. Sign-in goes through OAuth and accepts exactly one owner. Refresh tokens are AES-256-GCM encrypted in D1, every tool call passes one guard that checks a pause switch and writes an activity log, and mail text is marked untrusted before Claude reads it. Each account's content stays in that account.</p>
-      <p class="stop"><em>Where it stops:</em> the tool list has no send, delete or invite. Claude drafts and you send.</p>
+      <p class="stop"><em>Where it stops:</em> Claude can't send mail, invite anyone or touch events other people are part of. It drafts; you send.</p>
       <ul class="facts"><li>TypeScript, Cloudflare Workers, D1, MCP</li><li>13 test suites</li><li>No recurring cost</li></ul>
       <p class="priv">Private repository</p>
     </article>
