@@ -125,7 +125,14 @@ footer a{color:var(--ink);font-weight:600}
   #work{grid-column:1;grid-row:3}
   .chips,.caption{display:none}
   header .wrap{gap:8px;flex-wrap:nowrap}nav{gap:0;flex-wrap:nowrap}nav a{padding:12px 7px;font-size:15px}
+  .rig{min-height:calc(min(46vw,220px)*1.7 + 32px)}
   .scene{--s:min(46vw,220px)}
+  /* once the big cube scrolls away, a small one takes the logo's place in the header */
+  .docked .scene{--s:28px;position:fixed;z-index:6;top:8px;left:max(5vw,16px);pointer-events:none}
+  .docked .floor{display:none}
+  .docked .f{box-shadow:none}
+  .docked .f b{font-size:0;box-shadow:none}
+  .docked .mark{color:transparent}.docked .mark i{visibility:hidden}
   .proj{min-height:0;padding:40px 0}
   #timeline li{grid-template-columns:minmax(0,1fr);gap:4px}
 }
@@ -134,7 +141,7 @@ footer a{color:var(--ink);font-weight:600}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="mark" href="#top"><i aria-hidden="true"></i>GV</a>
+  <a class="mark" href="#top" aria-label="GV, back to top"><i aria-hidden="true"></i>GV</a>
   <nav aria-label="Sections"><a href="#work">Work</a><a href="#timeline">Timeline</a><a href="#method">Method</a><a href="https://github.com/Giri-Varshith">GitHub</a></nav>
 </div></header>
 
@@ -160,7 +167,7 @@ footer a{color:var(--ink);font-weight:600}
 
   <section id="work" aria-labelledby="work-h">
     <h2 id="work-h">Work</h2>
-    <p class="intro">Most of these repositories are private because they hold personal data or credentials. The descriptions below come from their code and docs; ask me for a walkthrough.</p>
+    <p class="intro">Most of these repositories are private. The descriptions below come from their code and docs; for a walkthrough, <a href="https://www.linkedin.com/in/giri-varshith-c-a6964919b">message me on LinkedIn</a>.</p>
 
     <article class="proj" style="--c:var(--green)" data-short="Cube" data-face="0">
       <h3>Rubik's Cube Solver</h3>
@@ -182,8 +189,8 @@ footer a{color:var(--ink);font-weight:600}
 
     <article class="proj" style="--c:var(--yellow)" data-short="Hunt" data-face="2">
       <h3>Job Hunt</h3>
-      <p class="sum">Five agents that handle the repetitive parts of an entry-level job search in Europe.</p>
-      <p class="body">Scout reads LinkedIn alert emails and job sites and ranks a shortlist. Reviewer judges the fit honestly and picks a résumé version to start from. Writer tailors the LaTeX résumé and a Word cover letter using only facts from your own notes, then Gemini checks the result for anything invented. A monthly report ranks role-and-country pairs by demand and visa friendliness, with a source and date for every number.</p>
+      <p class="sum">Five agents that handle the repetitive parts of a job search.</p>
+      <p class="body">Scout reads job alerts and job sites and ranks a shortlist. Reviewer judges the fit honestly and picks a résumé version to start from. Writer tailors the LaTeX résumé and a Word cover letter using only facts from your own notes, then Gemini checks the result for anything invented. A monthly report ranks role-and-country pairs by demand, with a source and date for every number.</p>
       <p class="stop"><em>Where it stops:</em> it prepares the files. You send every application yourself.</p>
       <ul class="facts"><li>Python, FastAPI, HTMX</li><li>18 test modules, CI on every push</li><li>One-click Windows setup</li></ul>
       <p class="priv">Private repository</p>
@@ -200,8 +207,8 @@ footer a{color:var(--ink);font-weight:600}
 
     <article class="proj" style="--c:var(--orange)" data-short="Ledger" data-face="4">
       <h3>Finance Research Desk</h3>
-      <p class="sum">A scheduled research desk for a personal portfolio of Indian stocks and funds.</p>
-      <p class="body">Python does all the numbers: market data, quant scores, theme exposure and alerts. Claude Code then plays analyst, bull, bear, risk manager and allocator, working from an anonymised brief that contains no amounts, quantities or identity. A paper portfolio follows the agents' calls against the Nifty 50, and a report card scores those calls at 30 and 91 days.</p>
+      <p class="sum">A scheduled research desk for Indian stocks and funds.</p>
+      <p class="body">Python does all the numbers: market data, quant scores, theme exposure and alerts. Claude Code then plays analyst, bull, bear, risk manager and allocator, working from an anonymised brief. A paper portfolio follows the agents' calls against the Nifty 50, and a report card scores those calls at 30 and 91 days.</p>
       <p class="stop"><em>Where it stops:</em> nothing is ever traded. Each call becomes a decision you mark done, ignore or snooze on a local dashboard.</p>
       <ul class="facts"><li>Python, pandas, SQLite, Flask</li><li>20 test modules</li><li>Runs offline after data fetch</li></ul>
       <p class="priv">Private repository</p>
@@ -242,7 +249,7 @@ footer a{color:var(--ink);font-weight:600}
 </div></section>
 
 <footer><div class="wrap">
-  <p>Find more on GitHub: <a href="https://github.com/Giri-Varshith">github.com/Giri-Varshith</a></p>
+  <p>Find me on <a href="https://www.linkedin.com/in/giri-varshith-c-a6964919b">LinkedIn</a> and <a href="https://github.com/Giri-Varshith">GitHub</a>.</p>
   <p>One HTML file, served by GitHub Pages.</p>
 </div></footer>
 
@@ -257,6 +264,7 @@ footer a{color:var(--ink);font-weight:600}
   const root = document.documentElement;
   // where each face sits: the rotation that brings it to the front
   const AIM = [[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0], [90, 0]];
+  const INTRO = caption.innerHTML;
   const TILT = 'rotateX(-20deg) rotateY(28deg)';
 
   cube.innerHTML = projs.map((p, i) =>
@@ -290,10 +298,15 @@ footer a{color:var(--ink);font-weight:600}
   projs.forEach(p => watch.observe(p));
 
   const heroWatch = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !dragging) { idle = true; active = -1; root.style.setProperty('--live', '#4C86FF');
+    if (e.isIntersecting && !dragging) { idle = true; active = -1; caption.innerHTML = INTRO; root.style.setProperty('--live', '#4C86FF');
       chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', 'false')); }
   }, { threshold: 0.6 });
   heroWatch.observe(document.querySelector('.hero'));
+
+  // phones: dock the cube in the header while its own spot is above the screen (the huge margin counts below-screen as visible)
+  new IntersectionObserver(([e]) => {
+    root.classList.toggle('docked', !e.isIntersecting);
+  }, { rootMargin: '-64px 0px 99999px 0px' }).observe(document.querySelector('.rig'));
 
   let last = performance.now();
   function spin(t) {
